@@ -95,6 +95,72 @@ $('#sendTask').addEventListener('click',()=>{
 });
 document.querySelectorAll('[data-info]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.info+' — profil dan tools akan dibuat pada tahap integrasi.')));
 render();
+
+// DANI AI COMPANY - GEMINI CONNECTION
+document.querySelector('#sendTask').addEventListener('click', async function(e) {
+  e.stopImmediatePropagation();
+
+  const input = document.querySelector('#taskInput');
+  const select = document.querySelector('#assignee');
+  const button = document.querySelector('#sendTask');
+  const activity = document.querySelector('#activity');
+
+  const message = input.value.trim();
+  if (!message) {
+    alert('Tulis instruksi CEO terlebih dahulu.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'AI sedang bekerja...';
+
+  const employee = select.value;
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: message,
+        employee: employee
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Gemini gagal.');
+    }
+
+    const result = document.createElement('div');
+    result.className = 'event';
+    result.style.marginTop = '15px';
+
+    const content = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = 'HASIL ' + employee.toUpperCase();
+
+    const answer = document.createElement('p');
+    answer.style.whiteSpace = 'pre-wrap';
+    answer.style.lineHeight = '1.6';
+    answer.textContent = data.answer;
+
+    content.append(title, answer);
+    result.append(content);
+    activity.prepend(result);
+
+    input.value = '';
+    alert('Tugas berhasil dijawab Gemini!');
+
+  } catch (error) {
+    alert('Terjadi kesalahan: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Kirim instruksi';
+  }
+}, true);
 </script>
 </body>
 </html>
