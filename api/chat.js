@@ -55,7 +55,7 @@ Berikan hasil kerja yang jelas dan terstruktur.
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: "gemini-3.8-flash",
+          model: "gemini-4-hydrogen",
           input: prompt,
           store: false
         })
